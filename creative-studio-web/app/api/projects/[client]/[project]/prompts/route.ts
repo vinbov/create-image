@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { getProjectRow } from '@/lib/project';
+import { getProjectFull, getProjectRow } from '@/lib/project';
 import { composePrompt } from '@/lib/prompt';
 import type { MetaFormat } from '@/lib/types';
 
@@ -29,6 +29,7 @@ export async function POST(
       return NextResponse.json({ error: 'Variante non trovata' }, { status: 404 });
     }
     const variant = variantRows[0];
+    const projectData = await getProjectFull(decodeURIComponent(client), decodeURIComponent(project));
 
     const fields = {
       subject: body.subject || variant.visual_direction || '',
@@ -43,7 +44,30 @@ export async function POST(
       avoid: body.avoid || '',
     };
 
-    const promptText = composePrompt(projectRow.client, variant.format as MetaFormat, fields);
+    const promptText = composePrompt(projectRow.client, variant.format as MetaFormat, fields, {
+      kickoff: projectData?.kickoff
+        ? {
+            objectives: projectData.kickoff.objectives ?? [],
+            audienceDescription: projectData.kickoff.audience_description ?? '',
+            brandTone: projectData.kickoff.brand_tone ?? '',
+            competitors: projectData.kickoff.competitors ?? [],
+            notes: projectData.kickoff.notes ?? null,
+          }
+        : null,
+      brief: projectData?.brief
+        ? {
+            keyMessage: projectData.brief.key_message ?? '',
+            formatsRequested: projectData.brief.formats_requested ?? [],
+            mandatoryElements: projectData.brief.mandatory_elements ?? [],
+            forbiddenElements: projectData.brief.forbidden_elements ?? [],
+            brandColors: projectData.brief.brand_colors ?? [],
+            brandFonts: projectData.brief.brand_fonts ?? [],
+            notes: projectData.brief.notes ?? null,
+          }
+        : null,
+      websiteUrl: typeof body.website_url === 'string' ? body.website_url.trim() || null : null,
+      adCopy: typeof body.ad_copy === 'string' ? body.ad_copy.trim() || null : null,
+    });
 
     const countRows = await db`select count(*) as n from prompts where variant_id = ${variantId}`;
     const nextVersion = Number(countRows[0].n) + 1;

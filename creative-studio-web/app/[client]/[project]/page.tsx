@@ -458,6 +458,8 @@ function VariantCard({
     text: '',
     text_position: '',
     text_style: '',
+    website_url: '',
+    ad_copy: '',
     avoid: '',
   });
   const [saving, setSaving] = useState(false);
@@ -514,6 +516,8 @@ function VariantCard({
           <Field label="Ambientazione"><input className="input" value={fields.background} onChange={(e) => setF('background', e.target.value)} /></Field>
           <Field label="Palette colori"><input className="input" value={fields.palette} onChange={(e) => setF('palette', e.target.value)} /></Field>
           <Field label="Testo nell'immagine (opzionale)"><input className="input" value={fields.text} onChange={(e) => setF('text', e.target.value)} /></Field>
+          <Field label="URL landing/sito"><input className="input" value={fields.website_url} onChange={(e) => setF('website_url', e.target.value)} /></Field>
+          <Field label="Copy ads"><textarea className="input" rows={4} value={fields.ad_copy} onChange={(e) => setF('ad_copy', e.target.value)} /></Field>
           <Field label="Da evitare"><input className="input" value={fields.avoid} onChange={(e) => setF('avoid', e.target.value)} /></Field>
           {err && <p className="text-red-600">{err}</p>}
           <button disabled={saving} className="btn">{saving ? 'Genero...' : 'Genera prompt'}</button>

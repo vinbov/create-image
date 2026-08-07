@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { composePrompt } from './prompt.ts';
+import { composePrompt } from './prompt';
 
 test('composePrompt includes kickoff, brief and extra reference fields', () => {
   const prompt = composePrompt('Acme', '1:1', {
